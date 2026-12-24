@@ -1,0 +1,14 @@
+# light install for the public demo on a small server (512 MB):
+# no torch / ultralytics, since uploads are off and rules search uses keywords
+fastapi>=0.111
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+sqlalchemy>=2.0
+python-dotenv>=1.0
+pyjwt>=2.8
+numpy>=1.26
+opencv-python-headless>=4.9
+groq>=0.9
+pypdf>=4.2
+reportlab>=4.0
+matplotlib>=3.8

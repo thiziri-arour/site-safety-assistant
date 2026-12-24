@@ -9,6 +9,7 @@ eval/*.json
 __pycache__
 .pytest_cache
 .env
-web
+web/node_modules
+web/dist
 docs
 data/secret.key

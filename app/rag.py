@@ -1,5 +1,6 @@
 # search in the site safety rules (same approach as my rag-assistant project:
 # sentence-transformers embeddings + FAISS), files are read from data/rules/
+# without torch installed (small demo server) it falls back to a keyword search
 
 import hashlib
 import json
@@ -101,7 +102,35 @@ def build_index(force=False):
     return len(chunks)
 
 
+def _words(text):
+    return re.findall(r"[a-zà-ÿ0-9]+", text.lower())
+
+
+def keyword_search(query, top_k=3):
+    # light fallback for small servers without torch: TF-IDF on words
+    chunks = [c for path in rule_files() for c in split_markdown(read_file(path), path.name)]
+    if not chunks:
+        return []
+    docs = [_words(f"{c['section']} {c['text']}") for c in chunks]
+    df = {}
+    for doc in docs:
+        for w in set(doc):
+            df[w] = df.get(w, 0) + 1
+    q = set(_words(query))
+    scores = []
+    for doc in docs:
+        n = len(doc) or 1
+        scores.append(sum(doc.count(w) / n * np.log(1 + len(docs) / df[w]) for w in q if w in df))
+    best = np.argsort(scores)[::-1][:top_k]
+    return [{**chunks[i], "score": round(float(scores[i]), 3)} for i in best if scores[i] > 0]
+
+
 def search_rules(query, top_k=3):
+    try:
+        import faiss  # noqa: F401
+        import torch  # noqa: F401
+    except ImportError:
+        return keyword_search(query, top_k)
     if _index is None:
         build_index()
     if not _chunks:
