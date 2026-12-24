@@ -1,0 +1,18 @@
+{
+  "areas": {
+    "North scaffold": {
+      "danger_zones": []
+    },
+    "Gate 2": {
+      "danger_zones": []
+    },
+    "Crane area": {
+      "danger_zones": [
+        {
+          "name": "Under the crane load",
+          "polygon": [[0.55, 0.45], [1.0, 0.45], [1.0, 1.0], [0.55, 1.0]]
+        }
+      ]
+    }
+  }
+}

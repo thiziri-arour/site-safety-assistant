@@ -1,0 +1,14 @@
+data/demo
+data/uploads
+data/snapshots
+data/media
+data/index
+data/*.db
+eval/*.json
+.venv
+__pycache__
+.pytest_cache
+.env
+web
+docs
+data/secret.key

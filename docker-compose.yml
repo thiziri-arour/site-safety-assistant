@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PUBLIC_URL: http://localhost:8080
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  web:
+    build: web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
