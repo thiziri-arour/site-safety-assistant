@@ -512,16 +512,22 @@ def _limit_questions(request):
     _questions[ip] = [t for t in _questions[ip] if now - t < 3600]
     if len(_questions[ip]) >= 20:
         raise HTTPException(429, "the public demo allows 20 questions per hour")
-    _questions[ip].append(now)
+    return ip
+
+
+def _count_question(ip):
+    if ip is not None:
+        _questions[ip].append(time.time())
 
 
 @api.post("/ask")
 def ask_assistant(body: Question, request: Request, user=Depends(viewer), session=Depends(get_session)):
-    _limit_questions(request)
+    ip = _limit_questions(request)
     try:
         out = ask(session, body.question, body.history[-10:], area_names(session))
     except AgentUnavailable as exc:
-        raise HTTPException(503, str(exc))
+        raise HTTPException(503, "The assistant is not turned on in this demo yet." if demo.DEMO else str(exc))
+    _count_question(ip)  # only answered questions count toward the limit
     audit(session, user, "assistant_question", body.question[:200])
     session.commit()
     return out
