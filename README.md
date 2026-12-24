@@ -6,6 +6,8 @@ A web platform for construction sites: cameras are checked by AI for workers wit
 
 It brings together my last three projects: [helmet detection](https://github.com/thiziri-arour/helmet-detection) (the YOLOv8 model), [vision tracking](https://github.com/thiziri-arour/vision-tracking-project) (ByteTrack, FastAPI) and [RAG Docs](https://github.com/thiziri-arour/rag-assistant-project) (search in documents).
 
+**Live demo: https://site-safety-assistant-n43k.onrender.com** (click "Try the demo" on the sign in page). It runs on a free server that sleeps when nobody uses it, so the first visit can take about a minute.
+
 ![overview](docs/overview.jpg)
 
 ## Why these features
@@ -118,6 +120,16 @@ Demo accounts, password `safety-demo-2026` (change it with `DEMO_PASSWORD`):
 | manager@demo.site | safety manager |
 | viewer@demo.site | viewer |
 
+### Online demo
+
+The live version runs with `DEMO_MODE=1` on Render's free plan (`render.yaml`, `deploy/render/Dockerfile`). In this mode:
+
+- visitors sign in as a safety manager with one click and can try the whole incident workflow
+- video upload, password changes and the admin account are locked; the admin gets a private random password
+- the demo data in `demo/` (made with `scripts/make_demo_bundle.py`) is loaded at each start, and its dates are moved so the newest incidents are from today
+- failed logins only lock out the visitor who made them, and the assistant allows 20 questions per hour
+- the server is a light build without PyTorch (512 MB of memory): videos are not analyzed online and the rules search uses keywords instead of embeddings
+
 For a real site, leave the demo out and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`: the first admin is created at startup.
 
 ## API
@@ -143,8 +155,8 @@ Full interactive docs at `/docs`. Main endpoints, all under `/api`:
 ## Tests
 
 ```bash
-pytest                 # 24 tests: PPE rules, tracker, face pixelation, stats, agent loop, roles,
-                       # incident workflow, lockout, settings, areas, signed links, alert cooldown
+pytest                 # 28 tests: PPE rules, tracker, face pixelation, stats, agent loop, roles,
+                       # incident workflow, lockout, settings, areas, signed links, alert cooldown, demo mode
 cd web && npm test     # zone editor, helpers
 ```
 
